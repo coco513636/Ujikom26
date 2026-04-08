@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Log Aktivitas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Parkiran</div>
+        <div class="nav-user">
+            <span>{{ session.nama }} ({{ session.role }})</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-sm">Logout</a>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="sidebar">
+            <h3>Menu Admin</h3>
+            <ul class="menu">
+                <li><a href="{{ url_for('dashboard_admin') }}">Dashboard</a></li>
+                <li><a href="{{ url_for('user_list') }}">Kelola User</a></li>
+                <li><a href="{{ url_for('tarif_list') }}">Kelola Tarif</a></li>
+                <li><a href="{{ url_for('area_list') }}">Kelola Area Parkir</a></li>
+                <li><a href="{{ url_for('kendaraan_list') }}">Kelola Kendaraan</a></li>
+                <li><a href="{{ url_for('log_list') }}" class="active">Log Aktivitas</a></li>
+            </ul>
+        </div>
+        
+        <div class="content">
+            <h1>Log Aktivitas Sistem</h1>
+            
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Aktivitas</th>
+                        <th>Waktu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ log.id_log }}</td>
+                        <td>{{ log.nama_lengkap }}</td>
+                        <td>{{ log.role }}</td>
+                        <td>{{ log.aktivitas }}</td>
+                        <td>{{ log.waktu_aktivitas }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

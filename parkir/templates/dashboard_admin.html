@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Parkiran</div>
+        <div class="nav-user">
+            <span>{{ session.nama }} ({{ session.role }})</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-sm">Logout</a>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="sidebar">
+            <h3>Menu Admin</h3>
+            <ul class="menu">
+                <li><a href="{{ url_for('dashboard_admin') }}" class="active">Dashboard</a></li>
+                <li><a href="{{ url_for('user_list') }}">Kelola User</a></li>
+                <li><a href="{{ url_for('tarif_list') }}">Kelola Tarif</a></li>
+                <li><a href="{{ url_for('area_list') }}">Kelola Area Parkir</a></li>
+                <li><a href="{{ url_for('kendaraan_list') }}">Kelola Kendaraan</a></li>
+                <li><a href="{{ url_for('log_list') }}">Log Aktivitas</a></li>
+            </ul>
+        </div>
+        
+        <div class="content">
+            <h1>Dashboard Admin</h1>
+            
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h3>Kelola User</h3>
+                    <p>Tambah, edit, hapus user sistem</p>
+                    <a href="{{ url_for('user_list') }}" class="btn btn-primary">Buka</a>
+                </div>
+                
+                <div class="card">
+                    <h3>Kelola Tarif</h3>
+                    <p>Atur tarif parkir per jenis kendaraan</p>
+                    <a href="{{ url_for('tarif_list') }}" class="btn btn-primary">Buka</a>
+                </div>
+                
+                <div class="card">
+                    <h3>Kelola Area Parkir</h3>
+                    <p>Atur area dan kapasitas parkir</p>
+                    <a href="{{ url_for('area_list') }}" class="btn btn-primary">Buka</a>
+                </div>
+                
+                <div class="card">
+                    <h3>Kelola Kendaraan</h3>
+                    <p>Data kendaraan yang terdaftar</p>
+                    <a href="{{ url_for('kendaraan_list') }}" class="btn btn-primary">Buka</a>
+                </div>
+                
+                <div class="card">
+                    <h3>Log Aktivitas</h3>
+                    <p>Riwayat aktivitas sistem</p>
+                    <a href="{{ url_for('log_list') }}" class="btn btn-primary">Buka</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

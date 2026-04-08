@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Memverifikasi Pembayaran...</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .polling-container {
+            max-width: 420px;
+            margin: 80px auto;
+            background: white;
+            border-radius: 12px;
+            padding: 40px 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .spinner {
+            width: 56px;
+            height: 56px;
+            border: 6px solid #eee;
+            border-top-color: #27ae60;
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+            margin: 0 auto 24px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .status-icon { font-size: 3.5em; margin-bottom: 10px; }
+        #status-text { color: #555; margin: 10px 0 20px; font-size: 1em; }
+        .btn-manual {
+            background: #2980b9;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-top: 10px;
+            display: none;
+            width: 100%;
+        }
+        .btn-back { color: #888; font-size: 0.9em; text-decoration: none; display: none; margin-top: 12px; }
+        #attempt-info { font-size: 0.8em; color: #bbb; margin-top: 6px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Parkiran</div>
+    </nav>
+
+    <div class="polling-container">
+        <div id="icon-area"><div class="spinner" id="spinner"></div></div>
+        <h2 id="title-text">Memverifikasi Pembayaran</h2>
+        <p id="status-text">Sedang mengecek status pembayaran...</p>
+        <div id="attempt-info"></div>
+        <button class="btn-manual" id="btn-manual" onclick="doKonfirmasi()">Proses Sekarang</button>
+        <a href="{{ url_for('transaksi_list') }}" class="btn-back" id="btn-back">← Kembali ke daftar transaksi</a>
+    </div>
+
+    <script>
+        const orderId = "{{ order_id }}";
+        const idParkir = {{ id_parkir }};
+        let attempt = 0;
+        const maxAttempts = 15;
+        let confirmed = false;
+
+        function poll() {
+            if (confirmed) return;
+            attempt++;
+            document.getElementById('attempt-info').textContent = `Percobaan ${attempt}/${maxAttempts}`;
+
+            fetch('/transaksi/cek-status/' + orderId)
+                .then(r => r.json())
+                .then(data => {
+                    console.log('Status:', data.status, 'Paid:', data.paid);
+                    if (data.paid) {
+                        doKonfirmasi();
+                    } else if (['cancel','deny','expire'].includes(data.status)) {
+                        showResult(false, 'Pembayaran ' + data.status + '. Silakan ulangi dari awal.');
+                    } else if (attempt >= maxAttempts) {
+                        // Tampilkan tombol manual — mungkin sudah bayar tapi status lambat update
+                        document.getElementById('spinner').style.display = 'none';
+                        document.getElementById('title-text').textContent = 'Verifikasi Lambat';
+                        document.getElementById('status-text').textContent = 'Jika kamu sudah berhasil bayar, klik tombol di bawah.';
+                        document.getElementById('btn-manual').style.display = 'block';
+                        document.getElementById('btn-back').style.display = 'block';
+                        document.getElementById('attempt-info').textContent = '';
+                    } else {
+                        setTimeout(poll, 3000);
+                    }
+                })
+                .catch(() => {
+                    if (attempt >= maxAttempts) {
+                        showResult(false, 'Koneksi error. Hubungi admin.');
+                    } else {
+                        setTimeout(poll, 3000);
+                    }
+                });
+        }
+
+        function doKonfirmasi() {
+            if (confirmed) return;
+            confirmed = true;
+            document.getElementById('btn-manual').style.display = 'none';
+            document.getElementById('spinner').style.display = 'block';
+            document.getElementById('title-text').textContent = 'Pembayaran Berhasil!';
+            document.getElementById('status-text').textContent = 'Memproses struk...';
+            document.getElementById('attempt-info').textContent = '';
+
+            const form = new FormData();
+            form.append('id_parkir', idParkir);
+            form.append('order_id', orderId);
+
+            fetch('/transaksi/konfirmasi-bayar', { method: 'POST', body: form })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('spinner').style.display = 'none';
+                        document.getElementById('icon-area').innerHTML = '<div class="status-icon">✅</div>';
+                        document.getElementById('status-text').textContent = 'Mengalihkan ke struk...';
+                        setTimeout(() => { window.location.href = data.redirect; }, 1000);
+                    } else {
+                        confirmed = false;
+                        showResult(false, data.message || 'Gagal konfirmasi. Hubungi admin.');
+                    }
+                })
+                .catch(() => {
+                    confirmed = false;
+                    showResult(false, 'Koneksi error saat konfirmasi.');
+                });
+        }
+
+        function showResult(success, msg) {
+            document.getElementById('spinner').style.display = 'none';
+            document.getElementById('icon-area').innerHTML = '<div class="status-icon">' + (success ? '✅' : '❌') + '</div>';
+            document.getElementById('title-text').textContent = success ? 'Berhasil!' : 'Gagal';
+            document.getElementById('status-text').textContent = msg;
+            document.getElementById('attempt-info').textContent = '';
+            document.getElementById('btn-back').style.display = 'block';
+        }
+
+        // Mulai polling langsung — transaksi sudah settlement saat redirect terjadi
+        poll();
+    </script>
+</body>
+</html>

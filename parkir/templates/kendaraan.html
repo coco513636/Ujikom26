@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Kelola Kendaraan</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Parkiran</div>
+        <div class="nav-user">
+            <span>{{ session.nama }} ({{ session.role }})</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-sm">Logout</a>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="sidebar">
+            <h3>Menu Admin</h3>
+            <ul class="menu">
+                <li><a href="{{ url_for('dashboard_admin') }}">Dashboard</a></li>
+                <li><a href="{{ url_for('user_list') }}">Kelola User</a></li>
+                <li><a href="{{ url_for('tarif_list') }}">Kelola Tarif</a></li>
+                <li><a href="{{ url_for('area_list') }}">Kelola Area Parkir</a></li>
+                <li><a href="{{ url_for('kendaraan_list') }}" class="active">Kelola Kendaraan</a></li>
+                <li><a href="{{ url_for('log_list') }}">Log Aktivitas</a></li>
+            </ul>
+        </div>
+        
+        <div class="content">
+            <h1>Kelola Kendaraan</h1>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            <button onclick="showModal('addModal')" class="btn btn-primary">+ Tambah Kendaraan</button>
+            
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Plat Nomor</th>
+                        <th>Jenis</th>
+                        <th>Warna</th>
+                        <th>Pemilik</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for k in kendaraan %}
+                    <tr>
+                        <td>{{ k.id_kendaraan }}</td>
+                        <td>{{ k.plat_nomor }}</td>
+                        <td>{{ k.jenis_kendaraan }}</td>
+                        <td>{{ k.warna }}</td>
+                        <td>{{ k.pemilik }}</td>
+                        <td>
+                            <button onclick="editKendaraan(this)" 
+                                    data-id="{{ k.id_kendaraan }}" 
+                                    data-plat="{{ k.plat_nomor }}" 
+                                    data-jenis="{{ k.jenis_kendaraan }}" 
+                                    data-warna="{{ k.warna }}" 
+                                    data-pemilik="{{ k.pemilik }}" 
+                                    class="btn btn-sm">Edit</button>
+                            <a href="{{ url_for('kendaraan_delete', id=k.id_kendaraan) }}" onclick="return confirm('Yakin hapus?')" class="btn btn-sm btn-danger">Hapus</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="hideModal('addModal')">&times;</span>
+            <h2>Tambah Kendaraan</h2>
+            <form method="POST" action="{{ url_for('kendaraan_create') }}">
+                <div class="form-group">
+                    <label>Plat Nomor</label>
+                    <input type="text" name="plat" maxlength="15" required>
+                </div>
+                <div class="form-group">
+                    <label>Jenis Kendaraan</label>
+                    <select name="jenis" required>
+                        <option value="motor">Motor</option>
+                        <option value="mobil">Mobil</option>
+                        <option value="lainnya">Lainnya</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Warna</label>
+                    <input type="text" name="warna" maxlength="20" required>
+                </div>
+                <div class="form-group">
+                    <label>Nama Pemilik</label>
+                    <input type="text" name="pemilik" maxlength="100" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Modal Edit -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="hideModal('editModal')">&times;</span>
+            <h2>Edit Kendaraan</h2>
+            <form method="POST" id="editForm">
+                <div class="form-group">
+                    <label>Plat Nomor</label>
+                    <input type="text" name="plat" id="edit_plat" maxlength="15" required>
+                </div>
+                <div class="form-group">
+                    <label>Jenis Kendaraan</label>
+                    <select name="jenis" id="edit_jenis" required>
+                        <option value="motor">Motor</option>
+                        <option value="mobil">Mobil</option>
+                        <option value="lainnya">Lainnya</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Warna</label>
+                    <input type="text" name="warna" id="edit_warna" maxlength="20" required>
+                </div>
+                <div class="form-group">
+                    <label>Nama Pemilik</label>
+                    <input type="text" name="pemilik" id="edit_pemilik" maxlength="100" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Update</button>
+            </form>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+    function editKendaraan(button) {
+        const id = button.getAttribute('data-id');
+        const plat = button.getAttribute('data-plat');
+        const jenis = button.getAttribute('data-jenis');
+        const warna = button.getAttribute('data-warna');
+        const pemilik = button.getAttribute('data-pemilik');
+        
+        document.getElementById('edit_plat').value = plat;
+        document.getElementById('edit_jenis').value = jenis;
+        document.getElementById('edit_warna').value = warna;
+        document.getElementById('edit_pemilik').value = pemilik;
+        document.getElementById('editForm').action = '/kendaraan/update/' + id;
+        showModal('editModal');
+    }
+    </script>
+</body>
+</html>

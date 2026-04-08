@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Transaksi Parkir</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Parkiran</div>
+        <div class="nav-user">
+            <span>{{ session.nama }} ({{ session.role }})</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-sm">Logout</a>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="sidebar">
+            <h3>Menu Petugas</h3>
+            <ul class="menu">
+                <li><a href="{{ url_for('dashboard_petugas') }}">Dashboard</a></li>
+                
+            </ul>
+        </div>
+        
+        <div class="content">
+            <h1>Transaksi Parkir</h1>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            {% if areas and areas[0] %}
+            <div class="card">
+                <h3>Area: {{ areas[0].nama_area }}</h3>
+                <p>Kapasitas: {{ areas[0].terisi }} / {{ areas[0].kapasitas }}</p>
+            </div>
+            {% endif %}
+            
+            <button onclick="showModal('masukModal')" class="btn btn-primary">+ Kendaraan Masuk</button>
+            
+            <h2>Kendaraan Sedang Parkir</h2>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Plat Nomor</th>
+                        <th>Jenis</th>
+                        <th>Area</th>
+                        <th>Waktu Masuk</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in transaksi %}
+                    <tr>
+                        <td>{{ t.id_parkir }}</td>
+                        <td>{{ t.plat_nomor }}</td>
+                        <td>{{ t.jenis_kendaraan }}</td>
+                        <td>{{ t.nama_area }}</td>
+                        <td>{{ t.waktu_masuk }}</td>
+                        <td>
+                            <button onclick="showModalBayar({{ t.id_parkir }}, '{{ t.plat_nomor }}')" class="btn btn-sm btn-success">Keluar &amp; Bayar</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div id="masukModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="hideModal('masukModal')">&times;</span>
+            <h2>Kendaraan Masuk</h2>
+            <form method="POST" action="{{ url_for('transaksi_masuk') }}">
+                <div class="form-group">
+                    <label>Plat Nomor</label>
+                    <input type="text" name="plat" maxlength="15" required>
+                </div>
+                <div class="form-group">
+                    <label>Jenis Kendaraan</label>
+                    <select name="jenis" required>
+                        <option value="motor">Motor</option>
+                        <option value="mobil">Mobil</option>
+                        <option value="lainnya">Lainnya</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Warna</label>
+                    <input type="text" name="warna" maxlength="20" required>
+                </div>
+                <div class="form-group">
+                    <label>Nama Pemilik</label>
+                    <input type="text" name="pemilik" maxlength="100" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Modal Pilihan Metode Pembayaran -->
+    <div id="bayarModal" class="modal">
+        <div class="modal-content" style="max-width:400px;text-align:center;">
+            <span class="close" onclick="hideModal('bayarModal')">&times;</span>
+            <h2>Pilih Metode Pembayaran</h2>
+            <p id="bayar-plat" style="color:#666;margin-bottom:20px;"></p>
+            <div style="display:flex;gap:15px;justify-content:center;margin-top:10px;">
+                <button onclick="bayarTunai()" class="btn btn-primary" style="flex:1;padding:20px 10px;font-size:1.1em;">
+                    <br>Tunai
+                </button>
+                <button onclick="bayarQRIS()" class="btn btn-success" style="flex:1;padding:20px 10px;font-size:1.1em;">
+                    <br>QRIS / Transfer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        let currentIdParkir = null;
+
+        function showModalBayar(idParkir, plat) {
+            currentIdParkir = idParkir;
+            document.getElementById('bayar-plat').textContent = 'Kendaraan: ' + plat;
+            showModal('bayarModal');
+        }
+
+        function bayarTunai() {
+            if (!currentIdParkir) return;
+            hideModal('bayarModal');
+            window.location.href = '/transaksi/keluar-tunai/' + currentIdParkir;
+        }
+
+        function bayarQRIS() {
+            if (!currentIdParkir) return;
+            hideModal('bayarModal');
+            window.location.href = '/transaksi/keluar/' + currentIdParkir;
+        }
+    </script>
+</body>
+</html>

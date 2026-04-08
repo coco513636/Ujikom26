@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Struk Parkir</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .struk-container {
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 20px;
+            border: 2px solid #333;
+            background: white;
+        }
+        .struk-header {
+            text-align: center;
+            border-bottom: 2px dashed #333;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .struk-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+        }
+        .struk-total {
+            border-top: 2px solid #333;
+            padding-top: 10px;
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        @media print {
+            body * { visibility: hidden; }
+            .struk-container, .struk-container * { visibility: visible; }
+            .struk-container { position: absolute; left: 0; top: 0; }
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="struk-container">
+        <div class="struk-header">
+            <h2>STRUK PARKIR</h2>
+            <p>Sistem Parkir Otomatis</p>
+        </div>
+        
+        <div class="struk-body">
+            <div class="struk-row">
+                <span>No. Transaksi:</span>
+                <strong>{{ data.id_parkir }}</strong>
+            </div>
+            <div class="struk-row">
+                <span>Plat Nomor:</span>
+                <strong>{{ data.plat_nomor }}</strong>
+            </div>
+            <div class="struk-row">
+                <span>Jenis:</span>
+                <span>{{ data.jenis_kendaraan }}</span>
+            </div>
+            <div class="struk-row">
+                <span>Warna:</span>
+                <span>{{ data.warna }}</span>
+            </div>
+            <div class="struk-row">
+                <span>Pemilik:</span>
+                <span>{{ data.pemilik }}</span>
+            </div>
+            <div class="struk-row">
+                <span>Area:</span>
+                <span>{{ data.nama_area }}</span>
+            </div>
+            <hr>
+            <div class="struk-row">
+                <span>Waktu Masuk:</span>
+                <span>{{ data.waktu_masuk }}</span>
+            </div>
+            <div class="struk-row">
+                <span>Waktu Keluar:</span>
+                <span>{{ data.waktu_keluar }}</span>
+            </div>
+            <div class="struk-row">
+                <span>Durasi:</span>
+                <span>{{ data.durasi_jam }} jam</span>
+            </div>
+            <div class="struk-row">
+                <span>Tarif/jam:</span>
+                <span>Rp {{ "{:,.0f}".format(data.tarif_per_jam) }}</span>
+            </div>
+            
+            <div class="struk-total">
+                <div class="struk-row">
+                    <span>TOTAL BAYAR:</span>
+                    <span>Rp {{ "{:,.0f}".format(data.biaya_total) }}</span>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px; font-size: 0.9em;">
+                <p>Petugas: {{ data.petugas }}</p>
+                <p>Terima kasih atas kunjungan Anda</p>
+            </div>
+        </div>
+        
+        <div class="no-print" style="text-align: center; margin-top: 20px;">
+            <button onclick="window.print()" class="btn btn-primary">Cetak Struk</button>
+            <a href="{{ url_for('transaksi_list') }}" class="btn">Kembali</a>
+        </div>
+    </div>
+</body>
+</html>

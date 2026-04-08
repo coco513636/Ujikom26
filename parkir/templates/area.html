@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Kelola Area Parkir</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Parkiran</div>
+        <div class="nav-user">
+            <span>{{ session.nama }} ({{ session.role }})</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-sm">Logout</a>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="sidebar">
+            <h3>Menu Admin</h3>
+            <ul class="menu">
+                <li><a href="{{ url_for('dashboard_admin') }}">Dashboard</a></li>
+                <li><a href="{{ url_for('user_list') }}">Kelola User</a></li>
+                <li><a href="{{ url_for('tarif_list') }}">Kelola Tarif</a></li>
+                <li><a href="{{ url_for('area_list') }}" class="active">Kelola Area Parkir</a></li>
+                <li><a href="{{ url_for('kendaraan_list') }}">Kelola Kendaraan</a></li>
+                <li><a href="{{ url_for('log_list') }}">Log Aktivitas</a></li>
+            </ul>
+        </div>
+        
+        <div class="content">
+            <h1>Kelola Area Parkir</h1>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            <button onclick="showModal('addModal')" class="btn btn-primary">+ Tambah Area</button>
+            
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nama Area</th>
+                        <th>Kapasitas</th>
+                        <th>Terisi</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for area in areas %}
+                    <tr>
+                        <td>{{ area.id_area }}</td>
+                        <td>{{ area.nama_area }}</td>
+                        <td>{{ area.kapasitas }}</td>
+                        <td>{{ area.terisi }}</td>
+                        <td>
+                            {% if area.terisi >= area.kapasitas %}
+                            <span class="badge badge-danger">Penuh</span>
+                            {% else %}
+                            <span class="badge badge-success">Tersedia</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <button onclick="editArea(this)" 
+                                    data-id="{{ area.id_area }}" 
+                                    data-nama="{{ area.nama_area }}" 
+                                    data-kapasitas="{{ area.kapasitas }}" 
+                                    class="btn btn-sm">Edit</button>
+                            <a href="{{ url_for('area_delete', id=area.id_area) }}" onclick="return confirm('Yakin hapus?')" class="btn btn-sm btn-danger">Hapus</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="hideModal('addModal')">&times;</span>
+            <h2>Tambah Area Parkir</h2>
+            <form method="POST" action="{{ url_for('area_create') }}">
+                <div class="form-group">
+                    <label>Nama Area</label>
+                    <input type="text" name="nama" maxlength="50" required>
+                </div>
+                <div class="form-group">
+                    <label>Kapasitas</label>
+                    <input type="number" name="kapasitas" min="1" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="hideModal('editModal')">&times;</span>
+            <h2>Edit Area Parkir</h2>
+            <form method="POST" id="editForm">
+                <div class="form-group">
+                    <label>Nama Area</label>
+                    <input type="text" name="nama" id="edit_nama" maxlength="50" required>
+                </div>
+                <div class="form-group">
+                    <label>Kapasitas</label>
+                    <input type="number" name="kapasitas" id="edit_kapasitas" min="1" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Update</button>
+            </form>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+    function editArea(button) {
+        const id = button.getAttribute('data-id');
+        const nama = button.getAttribute('data-nama');
+        const kapasitas = button.getAttribute('data-kapasitas');
+        
+        document.getElementById('edit_nama').value = nama;
+        document.getElementById('edit_kapasitas').value = kapasitas;
+        document.getElementById('editForm').action = '/area/update/' + id;
+        showModal('editModal');
+    }
+    </script>
+</body>
+</html>
